@@ -9,7 +9,9 @@ Order File affiche les PDF un par un pour les renommer et les ranger. L’instal
 3. Tape un nom dans la recherche. Si le dossier manque, clique sur **Créer**.
 4. Clique sur le dossier pour déplacer le PDF. La touche Entrée dans la recherche déplace le PDF si un seul dossier correspond.
 
-Les fichiers et les paramètres restent sur le PC. La version installée contacte GitHub au démarrage puis toutes les six heures pour rechercher une version stable. Elle télécharge la mise à jour en arrière-plan et l’installe à la fermeture. Son état apparaît dans les paramètres.
+Les fichiers et les paramètres restent sur le PC. La version installée contacte GitHub au démarrage puis toutes les six heures pour rechercher une version stable. Le bouton **Vérifier les mises à jour** dans les paramètres lance une recherche immédiate.
+
+La mise à jour se télécharge en arrière-plan. Un bandeau propose **Redémarrer et installer** ou **Plus tard**. Si tu la reportes, tu peux lancer l’installation depuis les paramètres. Fermer l’application ne déclenche pas l’installation.
 
 ## Développement sous Windows
 

@@ -5,23 +5,41 @@ import { pathToFileURL } from 'url'
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync, renameSync, copyFileSync, unlinkSync } from 'fs'
 import type { AppSettings, DestFolder, FileItem, MoveResult } from '../shared/types'
 
-let updateStatus = 'Mises à jour disponibles dans la version installée.'
+import type { UpdateState } from '../shared/types'
+
+let updateStatus: UpdateState = { phase: 'disabled', message: 'Disponible dans la version installée.' }
+
+function publishUpdate(phase: UpdateState['phase'], message: string): void {
+  updateStatus = { phase, message: 'Order File ' + app.getVersion() + ' · ' + message }
+  mainWindow?.webContents.send('update:changed', updateStatus)
+}
+
+async function checkUpdates(): Promise<void> {
+  if (!app.isPackaged || !['idle', 'error'].includes(updateStatus.phase)) return
+  publishUpdate('checking', 'Recherche sur GitHub…')
+  try {
+    const result = await autoUpdater.checkForUpdates()
+    await result?.downloadPromise
+  } catch {
+    publishUpdate('error', 'Mise à jour impossible. Vérifie ta connexion et réessaie.')
+  }
+}
 
 function startUpdates(): void {
   if (!app.isPackaged) return
-  const version = 'Order File ' + app.getVersion() + ' · '
-  const failed = () => { updateStatus = version + 'Mise à jour impossible. Nouvel essai automatique.' }
-  autoUpdater.on('error', failed)
-  autoUpdater.on('checking-for-update', () => { updateStatus = version + 'Recherche sur GitHub…' })
-  autoUpdater.on('update-not-available', () => { updateStatus = version + 'À jour' })
-  autoUpdater.on('update-available', info => { updateStatus = version + 'Téléchargement de la version ' + info.version + '…' })
-  autoUpdater.on('update-downloaded', info => {
-    clearInterval(timer)
-    updateStatus = version + 'La version ' + info.version + ' sera installée à la fermeture.'
+  autoUpdater.autoInstallOnAppQuit = false
+  autoUpdater.on('error', () => publishUpdate('error', 'Mise à jour impossible. Réessaie dans un instant.'))
+  autoUpdater.on('update-not-available', () => publishUpdate('idle', 'À jour'))
+  autoUpdater.on('update-available', info => publishUpdate('downloading', 'Téléchargement de la version ' + info.version + '…'))
+  autoUpdater.on('update-downloaded', info => publishUpdate('ready', 'Version ' + info.version + ' prête à installer'))
+  ipcMain.handle('update:install', () => {
+    if (updateStatus.phase !== 'ready') return
+    publishUpdate('installing', 'Redémarrage…')
+    autoUpdater.quitAndInstall(true, true)
   })
-  const check = () => { void autoUpdater.checkForUpdates().catch(failed) }
-  const timer = setInterval(check, 6 * 60 * 60 * 1000)
-  check()
+  publishUpdate('idle', 'Recherche sur GitHub…')
+  setInterval(checkUpdates, 6 * 60 * 60 * 1000)
+  void checkUpdates()
 }
 
 const defaultSettings: AppSettings = {
@@ -395,6 +413,7 @@ app.whenReady().then(() => {
   })
 
   ipcMain.handle('update:status', () => updateStatus)
+  ipcMain.handle('update:check', checkUpdates)
   startUpdates()
 
   createWindow()

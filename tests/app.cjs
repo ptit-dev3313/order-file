@@ -38,7 +38,35 @@ test('Création et classement local', { timeout: 45000 }, async () => {
     assert.deepEqual(fs.readdirSync(sourcePath), [])
     assert.equal(fs.readFileSync(path.join(outputPath, 'Été', 'Facture.pdf'), 'utf8'), pdf)
     await page.click('#settings-btn')
-    if (process.env.CHECK_UPDATE) await page.getByText(/À jour/).waitFor({ timeout: 20000 })
+    if (process.env.CHECK_UPDATE) {
+      await page.locator('#update-status').filter({ hasText: 'À jour' }).waitFor({ timeout: 20000 })
+      await page.evaluate(() => {
+        const status = document.querySelector('#update-status')
+        new MutationObserver(() => {
+          if (status.textContent.includes('Recherche')) status.dataset.checked = 'yes'
+        }).observe(status, { childList: true })
+      })
+      await page.click('#check-update')
+      await page.waitForSelector('#update-status[data-checked=yes]')
+      await page.locator('#update-status').filter({ hasText: 'À jour' }).waitFor({ timeout: 20000 })
+    } else if (!executablePath) {
+      await page.click('#close-settings')
+      await app.evaluate(({ BrowserWindow, ipcMain }) => {
+        const win = BrowserWindow.getAllWindows()[0]
+        ipcMain.handle('update:install', () => {
+          win.webContents.send('update:changed', { phase: 'installing', message: 'Redémarrage…' })
+        })
+        win.webContents.send('update:changed', { phase: 'ready', message: 'Version de test prête' })
+      })
+      await page.waitForSelector('#restart')
+      await page.click('#later')
+      assert.equal(await page.isVisible('#update-notice'), false)
+      await page.click('#settings-btn')
+      assert.equal(await page.innerText('#check-update'), 'Redémarrer et installer')
+      await page.click('#check-update')
+      await page.getByText('Redémarrage…', { exact: true }).first().waitFor({ state: 'attached' })
+      assert.equal(await page.innerText('#update-status'), 'Redémarrage…')
+    }
     console.log(await page.innerText('#update-status'))
   } finally {
     await app.close()

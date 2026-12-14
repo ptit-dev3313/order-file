@@ -1,4 +1,4 @@
-import type { AppSettings, DestFolder, FileItem } from '@shared/types'
+import type { AppSettings, DestFolder, FileItem, UpdateState } from '@shared/types'
 
 const emptyEl = document.querySelector('#empty') as HTMLDivElement
 const newNameEl = document.querySelector('#new-name') as HTMLInputElement
@@ -49,15 +49,38 @@ function currentFile(): FileItem | undefined {
   return files[index]
 }
 
-async function refreshStatus(): Promise<void> {
-  if (!settingsEl.classList.contains('hidden')) updateEl.textContent = await window.api.updateStatus()
+const checkEl = document.querySelector('#check-update') as HTMLButtonElement
+const noticeEl = document.querySelector('#update-notice') as HTMLElement
+const restartEl = document.querySelector('#restart') as HTMLButtonElement
+let phase: UpdateState['phase'] = 'disabled'
+
+function displayUpdate(state: UpdateState): void {
+  phase = state.phase
+  updateEl.textContent = state.message
+  checkEl.disabled = !['ready', 'idle', 'error'].includes(phase)
+  checkEl.textContent = phase === 'ready' ? 'Redémarrer et installer' : 'Vérifier les mises à jour'
+  noticeEl.classList.toggle('hidden', phase !== 'ready' && phase !== 'downloading')
+  noticeEl.querySelector('p')!.textContent = state.message
+  restartEl.hidden = phase !== 'ready'
+  document.querySelector('#later')!.classList.toggle('hidden', phase !== 'ready')
 }
-setInterval(refreshStatus, 3000)
+
+function restart(): void {
+  if (phase === 'ready' && !moving) void window.api.installUpdate()
+}
+
+window.api.onUpdate(displayUpdate)
+void window.api.updateStatus().then(displayUpdate)
+checkEl.addEventListener('click', () => {
+  if (phase === 'ready') restart()
+  else void window.api.checkUpdates()
+})
+restartEl.addEventListener('click', restart)
+document.querySelector('#later')!.addEventListener('click', () => noticeEl.classList.add('hidden'))
 
 function openSettings(): void {
   void window.api.hidePdf()
   settingsEl.classList.remove('hidden')
-  void refreshStatus()
 }
 
 function closeSettings(): void {

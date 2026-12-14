@@ -27,3 +27,8 @@ export type MoveResult = {
   error?: string
   destPath?: string
 }
+
+export type UpdateState = {
+  phase: 'disabled' | 'idle' | 'checking' | 'downloading' | 'ready' | 'installing' | 'error'
+  message: string
+}

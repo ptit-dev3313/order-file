@@ -26,6 +26,11 @@
           <button id="next" type="button" class="ghost" disabled>→</button>
           <button id="settings-btn" type="button" class="ghost" title="Paramètres">⚙</button>
         </div>
+        <section id="update-notice" class="hidden" aria-label="Mise à jour">
+          <p role="status"></p>
+          <button type="button" id="restart">Redémarrer et installer</button>
+          <button type="button" id="later" class="ghost">Plus tard</button>
+        </section>
         <input id="folder-filter" type="text" placeholder="Rechercher ou créer un dossier…" spellcheck="false" />
         <button id="create-folder" type="button">+ Nouveau dossier</button>
         <div id="folder-message" role="status"></div>
@@ -69,6 +74,7 @@
           Laisse cette case décochée si tous tes PDF sont directement dans le dossier source.
         </p>
         <p class="hint" id="update-status" role="status"></p>
+        <button id="check-update" type="button" class="ghost" disabled>Vérifier les mises à jour</button>
         <button id="close-settings" type="button">Fermer</button>
       </div>
     </div>
