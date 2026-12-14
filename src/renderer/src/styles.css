@@ -1,0 +1,266 @@
+:root {
+  color-scheme: dark;
+  --bg: #111;
+  --bar: #1a1a1a;
+  --line: #2a2a2a;
+  --text: #f2f2f2;
+  --muted: #8a8a8a;
+  --accent: #3d8bfd;
+  --danger: #ff6b6b;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+.shell {
+  margin: 0;
+  height: 100%;
+  background: #111;
+  color: var(--text);
+  overflow: hidden;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  grid-template-rows: 1fr 68px;
+}
+
+.viewer {
+  position: relative;
+  min-width: 0;
+  background: #1c1c1c;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.name-bar {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--bar);
+  border-top: 1px solid var(--line);
+}
+
+.dest {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--line);
+  background: var(--bar);
+  min-height: 0;
+}
+
+.empty-state {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.nav {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 10px 10px 0;
+}
+
+.nav .count {
+  flex: 1;
+  text-align: center;
+}
+
+.name-label {
+  display: block;
+  margin: 12px 10px 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 10px 10px;
+}
+
+.date-prefix {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  background: #111;
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 15px;
+}
+
+.count {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+button {
+  background: var(--accent);
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+button.ghost {
+  background: #2a2a2a;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+#folder-filter {
+  margin: 12px 10px 10px;
+  width: calc(100% - 20px);
+  flex: none;
+}
+
+.folders {
+  overflow: auto;
+  padding: 0 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.folder-btn {
+  overflow-wrap: anywhere;
+  flex: none;
+  text-align: left;
+  background: #252525;
+  width: 100%;
+}
+
+.folder-btn:hover:not(:disabled) {
+  background: #333;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: grid;
+  place-items: center;
+  z-index: 10;
+}
+
+.sheet {
+  max-height: 95vh;
+  overflow: auto;
+  width: min(520px, 92vw);
+  background: #1b1b1b;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.sheet h2 {
+  margin: 0 0 14px;
+}
+
+.sheet label {
+  display: block;
+  margin: 12px 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.date-source {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+}
+
+.date-source legend {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 0 6px;
+}
+
+.date-source .check {
+  margin: 8px 0 0;
+}
+
+#close-settings {
+  margin-top: 16px;
+  width: 100%;
+}
+
+.status-flash {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #222;
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.status-flash.error {
+  color: var(--danger);
+}
+
+#create-folder, #folder-message {
+  flex: none;
+  margin: 0 10px 10px;
+  overflow-wrap: anywhere;
+}
+#create-folder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#folder-message { font-size: 13px; color: #c0c7d0; }
+#folder-message:empty { display: none; }
+.folder-btn:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+#update-status { border-top: 1px solid var(--line); padding-top: 12px; color: #c0c7d0; }

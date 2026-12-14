@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TSConfig",
+  "allowComments": true,
+  "allowTrailingCommas": true,
+  "type": "object",
+  "properties": {
+    "compilerOptions": { "type": "object" },
+    "include": { "type": "array" },
+    "exclude": { "type": "array" },
+    "files": { "type": "array" },
+    "references": { "type": "array" },
+    "extends": {}
+  }
+}

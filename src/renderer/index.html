@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self' localfile:; child-src 'self' localfile:; object-src 'self' localfile:; img-src 'self' localfile: data:"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order File</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <main class="viewer">
+        <div id="empty" class="empty-state hidden">Aucun PDF à ranger.</div>
+      </main>
+      <div class="name-bar">
+        <span id="date-prefix" class="date-prefix hidden"></span>
+        <input id="new-name" type="text" placeholder="Nom du fichier" spellcheck="false" disabled />
+      </div>
+      <aside class="dest">
+        <div class="nav">
+          <button id="prev" type="button" class="ghost" disabled>←</button>
+          <span id="progress-label" class="count">0/0</span>
+          <button id="next" type="button" class="ghost" disabled>→</button>
+          <button id="settings-btn" type="button" class="ghost" title="Paramètres">⚙</button>
+        </div>
+        <input id="folder-filter" type="text" placeholder="Rechercher ou créer un dossier…" spellcheck="false" />
+        <button id="create-folder" type="button">+ Nouveau dossier</button>
+        <div id="folder-message" role="status"></div>
+        <div id="folders" class="folders"></div>
+      </aside>
+    </div>
+
+    <div id="settings" class="overlay hidden">
+      <div class="sheet">
+        <h2>Paramètres</h2>
+        <label>Dossier source (les PDF à ranger)</label>
+        <div class="row">
+          <input id="source-path" type="text" readonly />
+          <button id="pick-source" type="button">Choisir</button>
+        </div>
+        <label>Dossier de sortie (contient les dossiers cibles)</label>
+        <div class="row">
+          <input id="output-path" type="text" readonly />
+          <button id="pick-output" type="button">Choisir</button>
+        </div>
+        <label class="check">
+          <input id="prefix-date" type="checkbox" />
+          Mettre une date devant le nom (ex. 2026_06_01_facture.pdf)
+        </label>
+        <fieldset class="date-source">
+          <legend>Quelle date ?</legend>
+          <label class="check">
+            <input id="date-created" name="date-source" type="radio" value="created" />
+            Date de création du fichier
+          </label>
+          <label class="check">
+            <input id="date-today" name="date-source" type="radio" value="today" />
+            Date d’aujourd’hui
+          </label>
+        </fieldset>
+        <label class="check">
+          <input id="include-subfolders" type="checkbox" />
+          Inclure aussi les PDF rangés dans des dossiers à l’intérieur du dossier source
+        </label>
+        <p class="hint">
+          Laisse cette case décochée si tous tes PDF sont directement dans le dossier source.
+        </p>
+        <p class="hint" id="update-status" role="status"></p>
+        <button id="close-settings" type="button">Fermer</button>
+      </div>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
